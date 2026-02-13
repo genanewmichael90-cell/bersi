@@ -1,0 +1,255 @@
+
+import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Heart, Music, Volume2, VolumeX, Sparkles, ChevronDown, Eye, MessageSquare, Mic2, Star } from 'lucide-react';
+
+// Floating Background Element Component
+const FloatingElement: React.FC<{ type: 'heart' | 'sparkle' }> = ({ type }) => {
+  const style = {
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+    animationDelay: `${Math.random() * 5}s`,
+    animationDuration: `${3 + Math.random() * 4}s`,
+  };
+
+  return (
+    <div className="sparkle" style={style}>
+      {type === 'heart' ? (
+        <Heart className="text-pink-200 fill-pink-100" size={12 + Math.random() * 10} />
+      ) : (
+        <Sparkles className="text-purple-200" size={8 + Math.random() * 8} />
+      )}
+    </div>
+  );
+};
+
+// Elegant Text Reveal Component
+const FadeInText: React.FC<{ children: React.ReactNode; delay?: number; className?: string }> = ({ children, delay = 0, className = "" }) => (
+  <motion.span
+    initial={{ opacity: 0, y: 10 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true }}
+    transition={{ duration: 1.2, delay, ease: [0.22, 1, 0.36, 1] }}
+    className={className}
+  >
+    {children}
+  </motion.span>
+);
+
+const Section: React.FC<{ title: string; children: React.ReactNode; className?: string }> = ({ title, children, className = "" }) => (
+  <motion.section 
+    initial={{ opacity: 0, y: 30 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: "-100px" }}
+    transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+    className={`max-w-4xl mx-auto py-24 px-6 ${className}`}
+  >
+    <h2 className="text-4xl md:text-5xl font-bold text-gray-800 mb-12 text-center serif tracking-tight">
+      <FadeInText>{title}</FadeInText>
+    </h2>
+    {children}
+  </motion.section>
+);
+
+const App: React.FC = () => {
+  const [isRevealed, setIsRevealed] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const AUDIO_URL = "https://cdn.pixabay.com/audio/2022/03/10/audio_c39433d7d7.mp3";
+
+  const toggleAudio = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().catch(err => console.log("Audio play blocked"));
+      setIsPlaying(true);
+    }
+  };
+
+  const handleReveal = () => {
+    setIsRevealed(true);
+    setTimeout(() => {
+      document.getElementById('content-start')?.scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+  };
+
+  return (
+    <div className="min-h-screen bg-soft-gradient text-gray-700 selection:bg-pink-100 selection:text-pink-600 relative overflow-x-hidden">
+      <div className="fixed inset-0 pointer-events-none z-0">
+        {[...Array(20)].map((_, i) => (
+          <FloatingElement key={`h-${i}`} type="heart" />
+        ))}
+        {[...Array(15)].map((_, i) => (
+          <FloatingElement key={`s-${i}`} type="sparkle" />
+        ))}
+      </div>
+
+      <audio ref={audioRef} loop src={AUDIO_URL} />
+
+      <div className="fixed top-6 right-6 z-50">
+        <button 
+          onClick={toggleAudio}
+          className="p-3 bg-white/90 backdrop-blur-sm rounded-full shadow-lg border border-pink-100 hover:bg-white text-gray-400 transition-all duration-300 flex items-center justify-center min-w-[52px] min-h-[52px]"
+        >
+          {isPlaying ? (
+            <Volume2 className="text-pink-500 scale-110" size={24} />
+          ) : (
+            <VolumeX size={24} />
+          )}
+        </button>
+      </div>
+
+      {/* Hero Section */}
+      <div className={`relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-4 transition-all duration-1000 ${isRevealed ? 'h-[70vh]' : 'h-screen'}`}>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.5 }}
+        >
+          <motion.span className="inline-block px-4 py-1 mb-6 text-sm text-pink-500 uppercase font-semibold border-y border-pink-200">
+            Dedicated
+          </motion.span>
+          <h1 className="text-6xl md:text-8xl font-bold mb-6 text-gray-800 tracking-tight leading-tight">
+            To Someone <span className="text-pink-400">Special...</span>
+          </h1>
+          <motion.p className="text-xl md:text-2xl font-light text-gray-500 italic mb-12">
+            This little project is dedicated to <span className="font-semibold text-gray-700 not-italic border-b border-pink-100">Bersi</span>.
+          </motion.p>
+        </motion.div>
+
+        {!isRevealed && (
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={handleReveal}
+            className="group relative px-12 py-5 bg-pink-400 text-white rounded-full font-semibold overflow-hidden shadow-xl"
+          >
+            <span className="relative z-10 flex items-center gap-3">
+              Click if you're curious <ChevronDown size={20} />
+            </span>
+          </motion.button>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {isRevealed && (
+          <motion.div id="content-start" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative z-10 pb-20">
+            <Section title="What Makes You Different">
+              <div className="grid md:grid-cols-3 gap-8">
+                <Card icon={<Eye className="text-pink-400" />} title="Your Eyes" content="There's a quiet depth to your eyes that feels like home. They don't just look; they seem to hold stories." />
+                <Card icon={<MessageSquare className="text-purple-400" />} title="Your Smile" content="Your smile is the kind that ripples through a room. It feels completely effortless and genuine." />
+                <Card icon={<Mic2 className="text-pink-400" />} title="Your Voice" content="Your voice has a unique melody—it's soft but carries weight. It's a comforting sound that stays with you." />
+              </div>
+            </Section>
+
+            <div className="bg-white/40 backdrop-blur-md py-24 border-y border-pink-50/50">
+              <Section title="The First Time I Noticed You">
+                <div className="max-w-2xl mx-auto space-y-8 text-center">
+                  <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1, delay: 0.2 }}
+                    className="text-xl md:text-2xl font-light leading-relaxed text-gray-700 italic serif"
+                  >
+                    "There was a moment when I saw you, and everything felt… a little lighter. Your eyes caught mine in a way I couldn’t forget — calm, expressive, and completely captivating."
+                  </motion.p>
+                  
+                  <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1, delay: 0.4 }}
+                    className="text-lg md:text-xl leading-relaxed text-gray-600 font-light"
+                  >
+                    Then your smile appeared, quiet and natural, like it belonged only to that moment. And your voice — soft, unique — it lingered in my mind long after you were gone.
+                  </motion.p>
+
+                  <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1, delay: 0.6 }}
+                    className="text-lg md:text-xl leading-relaxed text-gray-600 font-light"
+                  >
+                    I remember thinking how unusual it felt, how someone could quietly make a moment feel… unforgettable. That was the first time I noticed you, and somehow, it’s stayed with me ever since.
+                  </motion.p>
+
+                  <motion.div 
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: 1 }}
+                    transition={{ duration: 1.5, delay: 0.8 }}
+                    className="h-px w-24 bg-gradient-to-r from-transparent via-pink-200 to-transparent mx-auto"
+                  />
+
+                  <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1, delay: 1.0 }}
+                    className="text-lg md:text-xl leading-relaxed text-gray-600 font-light"
+                  >
+                    Even now, when I think back, there’s a subtle warmth that spreads through me — a quiet reminder that some people leave traces without trying. You didn’t ask for attention, and yet, somehow, you held it effortlessly.
+                  </motion.p>
+
+                  <motion.p 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1, delay: 1.2 }}
+                    className="text-lg md:text-xl leading-relaxed text-gray-700 font-medium"
+                  >
+                    It wasn’t dramatic. It wasn’t sudden. It was just… you — <span className="text-pink-500">calmly remarkable, quietly magnetic.</span> And in that still, ordinary moment, the world somehow felt softer, brighter, and… a little more alive.
+                  </motion.p>
+                </div>
+              </Section>
+            </div>
+
+            <Section title="Why I Admire You">
+              <div className="grid sm:grid-cols-2 gap-8">
+                {[
+                  { label: "The way you smile", desc: "It's genuine and seems to light up everything around you." },
+                  { label: "The way you talk", desc: "You speak with a clarity and kindness that is so refreshing." },
+                  { label: "Your energy", desc: "It feels vibrant yet incredibly peaceful—a rare balance." },
+                  { label: "Your presence", desc: "You don't have to try to stand out; your authenticity does it for you." }
+                ].map((item, i) => (
+                  <motion.div key={i} className="p-8 bg-white/60 rounded-2xl shadow-sm border border-pink-50 flex items-start gap-5">
+                    <div className="mt-1 p-2 bg-pink-50 rounded-xl text-pink-400">
+                      <Star size={20} />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-gray-800 mb-2 text-lg">{item.label}</h3>
+                      <p className="text-sm text-gray-500 font-light">{item.desc}</p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </Section>
+
+            <Section title="A Final Note" className="text-center pt-10">
+              <div className="bg-white/40 p-12 md:p-20 rounded-[3rem] border border-white backdrop-blur-sm max-w-3xl mx-auto shadow-sm">
+                <p className="text-2xl md:text-3xl font-light leading-snug text-gray-700 italic serif mb-12">
+                  "I don’t know what the future holds, but I know meeting you made my days more interesting."
+                </p>
+                <button className="px-14 py-6 bg-white text-pink-500 border border-pink-100 rounded-full font-bold tracking-widest uppercase text-xs shadow-lg">
+                  To be continued?
+                </button>
+              </div>
+              <footer className="mt-24 text-gray-300 text-[10px] tracking-[0.4em] uppercase font-bold">
+                A simple tribute • Dedicated to Bersi
+              </footer>
+            </Section>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const Card: React.FC<{ icon: React.ReactNode; title: string; content: string }> = ({ icon, title, content }) => (
+  <motion.div className="bg-white/50 backdrop-blur-sm p-10 rounded-3xl shadow-sm border border-white group">
+    <div className="mb-6 flex justify-center opacity-80">{icon}</div>
+    <h3 className="text-2xl font-bold text-gray-800 mb-4 text-center serif tracking-tight">{title}</h3>
+    <p className="text-gray-500 leading-relaxed text-center font-light text-sm">{content}</p>
+  </motion.div>
+);
+
+export default App;
